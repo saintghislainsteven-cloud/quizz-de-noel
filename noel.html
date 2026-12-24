@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le grand quiz de Noël 2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;background:radial-gradient(circle at top,#1d5c43,#071c16);color:#fff8e7;display:flex;justify-content:center;align-items:center;text-align:center;overflow-x:hidden}
+#app{width:min(1200px,94vw);padding:20px 0}
+h1{font-size:clamp(28px,5vw,64px);margin:.3em 0;color:#ffd66b}
+h2{font-size:clamp(22px,3.4vw,46px);margin:.6em 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px}
+.c{border:4px solid transparent;border-radius:18px;padding:20px;font:700 clamp(18px,2.4vw,32px) system-ui;color:#fff;width:100%}
+.c:nth-child(1){background:#c62f3b}.c:nth-child(2){background:#1e63b5}.c:nth-child(3){background:#a86f00}.c:nth-child(4){background:#7b3fa0}
+.ok{border-color:#fff;box-shadow:0 0 30px #7dffa8}.off{opacity:.3}.sel{border-color:#ffd66b;opacity:1}
+.b{background:#ffd66b;color:#10251d;border:0;border-radius:40px;padding:14px 28px;margin:8px;font:700 20px system-ui;cursor:pointer}
+.tag{display:inline-block;background:#ffffff22;border-radius:30px;padding:8px 18px;margin:5px;font-size:20px}
+#qr{display:inline-block;background:#fff;padding:14px;border-radius:14px}
+input{font-size:20px;padding:12px;border-radius:12px;border:0;max-width:100%}
+.snow{position:fixed;top:-30px;pointer-events:none;animation:f linear infinite;opacity:.7}
+@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div id="app">Chargement…</div>
+<script>
+// [auteur, question, choix, index de la bonne réponse]
+const Q=[
+["", "Quel pays a remporté la Coupe du monde de football 2026 ?", ["Argentine", "France", "Brésil", "Espagne"], 3],
+["", "🎧 Blind test : retrouvez le titre et l’artiste !", ["« Mélodrama », Disiz et Theodora", "« Spectre », Gazo", "« Kongolese sous BBL », Theodora", "« Rencontre », Disiz"], 0, ["Disiz Theodora Melodrama", "disiz", "melodrama"]],
+["", "Quelle chanteuse québécoise a fait son grand retour sur scène à Paris en 2026 ?", ["Isabelle Boulay", "Céline Dion", "Charlotte Cardin", "Ginette Reno"], 1],
+['Papa','Quel chanteur originaire de Mons a créé la surprise en 2026 en décrochant la première place du classement annuel en Belgique francophone avec « Chaussures roses » ?',['TeddyBear','Pierre de Maere','Mentissa','Loïc Nottet'],0],
+["", "Artemis II a survolé la Lune. Comment appelle-t-on son côté invisible depuis la Terre ?", ["La face noire", "La face B", "La face froide", "La face cachée"], 3],
+["", "Quel jeu vidéo a remporté le prix du jeu de l’année aux Game Awards 2026 ?", ["GTA VI", "Resident Evil Requiem", "007 First Light", "Phantom Blade Zero"], 0],
+['Quentin','Qui a atteint les 20 ans de carrière cette année ?',['Amel Bent','Shy’m','Jenifer','Vitaa'],1],
+["", "🎧 Blind test : quel duo interprète cette musique ?", ["Julien Doré et Clara Luciani", "Vitaa et Slimane", "Stromae et Tove Lo", "Pomme et Stromae"], 2, ["Tove Lo Stromae Des fleurs", "stromae", "des fleurs"]],
+["", "En 2026, les États-Unis ont fêté combien d’années d’indépendance ?", ["200", "250", "300", "150"], 1],
+["", "Quel artiste belge a collaboré avec Justice sur le titre « What You Want » ?", ["Angèle", "Stromae", "Damso", "Lous and the Yakuza"], 0],
+['Maman','En décembre 2026, quel groupe français a donné trois concerts exceptionnels à Forest National pour accompagner la sortie de son film « L’Arena Tour » ?',['Indochine','Phoenix','Superbus','Kyo'],0],
+["", "Quel pays européen a notamment pu observer l’éclipse solaire totale le 12 août dernier ?", ["Italie", "Grèce", "Pologne", "Espagne"], 3],
+["", "🎧 Blind test : retrouvez l’artiste de ce titre !", ["Theodora", "Aya Nakamura", "Shay", "Ronisia"], 1, ["Aya Nakamura Sexy Nana", "aya", "sexy nana"]],
+['Jimmy','D’où vient cette réplique : « Ce ne sont pas nos capacités qui montrent qui nous sommes, mais nos choix. » ?',['Le Seigneur des anneaux','Harry Potter','Star Wars','Narnia'],1],
+["", "Quel nageur français a encore marqué l’actualité sportive en 2026 ?", ["Florent Manaudou", "Maxime Grousset", "Léon Marchand", "Yannick Agnel"], 2],
+['Gaëlle','Combien de paire(s) de faux jumeaux ont eu les parents de Céline Dion ?',['0','1','2','3'],1],
+["", "Après combien d’années « Le Diable s’habille en Prada » est-il revenu au cinéma avec un deuxième volet ?", ["10 ans", "15 ans", "20 ans", "25 ans"], 2],
+["", "Quel pays a gagné l’Eurovision 2026 ?", ["Israël", "Finlande", "Bulgarie", "Suède"], 2],
+["", "Dans quelle salle Céline Dion a-t-elle fait son grand retour en 2026 ?", ["Stade de France", "Accor Arena", "Paris La Défense Arena", "Olympia"], 2],
+["", "Dans « Toy Story », de retour au cinéma cette année, comment s’appelle le cow-boy ?", ["Buzz", "Woody", "Rex", "Andy"], 1]
+];
+const NOMS=['Quentin','Papa','Gaëlle','Jimmy','Maman'];
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+for(let i=0;i<25;i++){const s=document.createElement('div');s.className='snow';s.textContent='❄';s.style.cssText=`left:${Math.random()*100}vw;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*9}s`;document.body.append(s)}
+const code=new URLSearchParams(location.search).get('j');
+code?joueur():tele();
+
+
+const SONS={},audio=new Audio();let stop,num=0;
+const net=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function jsonp(url,cb){const f='cb'+(num++),e=document.createElement('script');window[f]=cb;e.src=url+'&callback='+f;e.onerror=()=>cb({});document.head.append(e)}
+function charger(){Q.forEach((q,i)=>{const m=q[4];if(!m)return;const t=encodeURIComponent(m[0]);
+  const garder=(url)=>{if(url&&!SONS[i]){SONS[i]=url;rafraichir()}};
+  const ok=(a,n)=>net(a).includes(m[1])&&net(n).includes(m[2]);
+  const url='https://itunes.apple.com/search?media=music&entity=song&country=BE&limit=25&term='+t;
+  const itunes=d=>{const r=(d.results||[]).find(x=>ok(x.artistName,x.trackName));if(r)garder(r.previewUrl);return r};
+  const deezer=()=>jsonp('https://api.deezer.com/search?output=jsonp&limit=25&q='+t,z=>garder((z.data||[]).find(x=>ok(x.artist.name,x.title))?.preview));
+  fetch(url).then(r=>r.json()).then(d=>{if(!itunes(d))deezer()}).catch(()=>jsonp(url,d=>{if(!itunes(d))deezer()}));
+})}
+let rafraichir=()=>{};
+function etat(){const e=document.getElementById('st');if(e)e.textContent='🎵 Extraits prêts : '+Object.keys(SONS).length+' / 3'}
+function jouer(i){clearTimeout(stop);audio.pause();if(!SONS[i])return;audio.src=SONS[i];audio.play().catch(e=>alert('Le son est bloqué : '+e.name+'. Cliquez sur Réécouter.'));stop=setTimeout(()=>audio.pause(),15000)}
+function tele(){
+  if(location.protocol!=='https:'||/claude|localhost/.test(location.hostname)){
+    app.innerHTML='<h1>Encore une étape 🎄</h1><h2>Cette page n’est pas encore sur internet, les téléphones ne peuvent donc pas la rejoindre.</h2><h2>1. Allez sur app.netlify.com/drop et connectez-vous.<br>2. Glissez-y le fichier quiz-noel.zip.<br>3. Ouvrez le lien en .netlify.app qui s’affiche : le QR code y sera.</h2>';
+    return;
+  }
+  let S=load('quizTV4',null);
+  if(!S)S={code:'noel26-'+Math.random().toString(36).slice(2,8),i:-1,rev:false,players:[],ans:{}};
+  const conns={};
+  const score=n=>Q.reduce((t,q,i)=>t+((S.rev||i<S.i)&&q[0]!==n&&S.ans[i]?.[n]===q[3]?1:0),0);
+  const rank=()=>S.players.map(n=>[n,score(n)]).sort((a,b)=>b[1]-a[1]);
+  function send(n){
+    const c=conns[n];if(!c?.open)return;
+    const q=Q[S.i];
+    c.send({i:S.i,end:S.i>=Q.length,q:q&&q[1],ch:q&&q[2],own:q&&q[0]===n,mine:S.ans[S.i]?.[n],rev:S.rev,good:S.rev&&q?q[3]:null,score:score(n)});
+  }
+  function maj(){save('quizTV4',S);draw();S.players.forEach(send)}
+  function next(){
+    if(S.i>=Q.length)return;
+    if(S.i>=0&&!S.rev)S.rev=true;else{S.i++;S.rev=false}
+    maj();
+    if(Q[S.i]?.[4]&&!S.rev)jouer(S.i);else{clearTimeout(stop);audio.pause()}
+  }
+  function draw(){
+    const q=Q[S.i];
+    if(S.i<0){
+      app.innerHTML=`<h1>🎄 Le grand quiz de Noël 2026 🎄</h1><h2>Scannez pour jouer !</h2><div id="qr"></div><p id="st"></p><p style="word-break:break-all">${esc(location.href.split(/[?#]/)[0]+'?j='+S.code)}</p><p>${S.players.map(n=>`<span class="tag">${conns[n]?.open?'✅':'⏳'} ${esc(n)}</span>`).join('')}</p><button class="b" id="n">Commencer le quiz</button>`;
+      new QRCode(document.getElementById('qr'),{text:location.href.split(/[?#]/)[0]+'?j='+S.code,width:260,height:260});
+    }else if(q){
+      const a=S.ans[S.i]||{};
+      app.innerHTML=`<div class="tag">Question ${S.i+1}/${Q.length}${q[0]?' · posée par '+q[0]:' · actu 2026'}</div><h2>${q[1]}</h2><div class="g">${q[2].map((c,k)=>`<div class="c ${S.rev?(k===q[3]?'ok':'off'):''}">${c}</div>`).join('')}</div><p>${S.players.map(n=>`<span class="tag">${a[n]===undefined?'🤔':S.rev?(q[0]===n?'🎤':a[n]===q[3]?'✅':'❌'):'📩'} ${esc(n)}${S.rev?' : '+score(n):''}</span>`).join('')}</p><button class="b" id="n">${S.rev?(S.i===Q.length-1?'Voir le gagnant 🏆':'Question suivante'):'Révéler la réponse'}</button>`;
+    }else{
+      const r=rank(),w=r.filter(x=>x[1]===r[0]?.[1]).map(x=>esc(x[0]));
+      app.innerHTML=`<h1>🏆 ${w.length>1?'Égalité entre':'Et le grand gagnant est…'}</h1><h1 style="font-size:12vw">${w.join(' & ')}</h1><h2>🎁 Joyeux Noël ! 🎁</h2>${r.map((x,k)=>`<div class="tag">${k+1}. ${esc(x[0])} : ${x[1]} pt</div>`).join('')}<br>`;
+    }
+    const n=document.getElementById('n');if(n)n.onclick=next;
+    etat();
+    if(S.i<0)Q.forEach((x,i)=>{if(!x[4])return;const t=document.createElement('button');t.className='tag';t.style.cssText='color:inherit;border:0;cursor:pointer';t.textContent=(SONS[i]?'▶ Test son ':'⚠️ Son manquant ')+'(question '+(i+1)+')';t.onclick=()=>jouer(i);app.append(t)});
+    if(q?.[4]&&!S.rev){const r=document.createElement('button');r.className='b';r.textContent=SONS[S.i]?'🔊 Réécouter (15 s)':'⚠️ Extrait pas encore chargé : cliquer';r.onclick=()=>jouer(S.i);app.append(r)}
+    const z=document.createElement('button');z.className='tag';z.style.cssText='color:inherit;border:0;font-size:12px;opacity:.5';z.textContent='Remettre à zéro';
+    z.onclick=()=>{if(confirm('Effacer la partie ?')){localStorage.removeItem('quizTV4');location.reload()}};
+    app.append(document.createElement('br'),z);
+  }
+  addEventListener('keydown',e=>{if([' ','ArrowRight','PageDown','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)next()}});
+  rafraichir=draw;
+  draw();
+  charger();
+  if(location.protocol!=='https:'||/claude|localhost/.test(location.hostname))app.insertAdjacentHTML('afterbegin','<p class="tag">⚠️ Cette page n’est pas en ligne : le QR code ne marchera pas. Ouvrez votre lien Netlify.</p>');
+  const peer=new Peer(S.code);
+  peer.on('connection',c=>{
+    c.on('data',m=>{
+      if(m.nom){
+        const n=String(m.nom).slice(0,20);c.nom=n;conns[n]=c;
+        if(!S.players.includes(n))S.players.push(n);
+        maj();
+      }else if(c.nom&&m.i===S.i&&Q[S.i]&&!S.rev){
+        (S.ans[S.i]??={});
+        S.ans[S.i][c.nom]??=m.rep;maj();
+      }
+    });
+    c.on('close',draw);
+  });
+  peer.on('disconnected',()=>setTimeout(()=>peer.reconnect(),2000));
+  peer.on('error',e=>{if(e.type==='unavailable-id')setTimeout(()=>location.reload(),3000)});
+}
+
+function joueur(){
+  let nom=load('quizNom',''),conn,peer;
+  function choix(){
+    app.innerHTML=`<h1>🎅 Qui es-tu ?</h1>${NOMS.map(n=>`<button class="b">${n}</button>`).join('')}<p><input id="a" placeholder="Autre prénom"> <button class="b">OK</button></p>`;
+    app.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const v=b.textContent==='OK'?document.getElementById('a').value.trim():b.textContent;
+      if(v){nom=v;save('quizNom',v);connecter()}
+    });
+  }
+  function connecter(){
+    app.innerHTML='<h2>Connexion à la télé…</h2><button class="b" onclick="location.reload()">Réessayer</button>';
+    peer?.destroy();peer=new Peer();
+    peer.on('open',()=>{
+      conn=peer.connect(code,{reliable:true});
+      conn.on('open',()=>conn.send({nom}));
+      conn.on('data',draw);
+      conn.on('close',()=>setTimeout(connecter,2000));
+    });
+    peer.on('error',()=>setTimeout(connecter,3000));
+  }
+  function draw(s){
+    if(s.i<0){app.innerHTML=`<h1>C’est bon, ${esc(nom)} ! 🎄</h1><h2>Regarde la télé…</h2>`;return}
+    if(s.end){app.innerHTML=`<h1>Fini !</h1><h2>Ton score : ${s.score}</h2><h2>Regarde la télé 🏆</h2>`;return}
+    const done=s.mine!=null;
+    const msg=s.rev?(s.own?'C’était ta question 🎤':s.mine===s.good?'Bravo ! ✅':'Raté ❌'):done?'Réponse envoyée 📩':'';
+    app.innerHTML=`${s.own?'<div class="tag">Ta question : tu peux répondre, sans point</div>':''}<h2>${s.q}</h2><div class="g">${s.ch.map((c,k)=>`<button class="c ${s.rev?(k===s.good?'ok':'off'):done?(k===s.mine?'sel':'off'):''}">${c}</button>`).join('')}</div><h2>${msg}</h2><div class="tag">Score : ${s.score}</div>`;
+    app.querySelectorAll('.c').forEach((b,k)=>b.onclick=()=>{if(!done&&!s.rev)conn.send({i:s.i,rep:k})});
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nom&&!conn?.open)connecter()});
+  nom?connecter():choix();
+}
+</script>
+</body>
+</html>
